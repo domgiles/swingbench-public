@@ -23,13 +23,13 @@ public class UpdateCustomerDetails extends OrderEntryProcess {
     private static final String FIRST_NAMES_FILE = "data/lowerfirstnames.txt";
     private static final String LAST_NAMES_FILE = "data/lowerlastnames.txt";
     private static final String TOWNS_FILE = "data/towns.txt";
+    private static final Object lock = new Object();
+    private static final Logger logger = Logger.getLogger(UpdateCustomerDetails.class.getName());
     private static List<String> counties = null;
     private static List<String> countries = null;
     private static List<String> firstNames = null;
     private static List<String> lastNames = null;
     private static List<String> towns = null;
-    private static final Object lock = new Object();
-    private static final Logger logger = Logger.getLogger(UpdateCustomerDetails.class.getName());
 
     public UpdateCustomerDetails() {
         super();
@@ -109,16 +109,19 @@ public class UpdateCustomerDetails extends OrderEntryProcess {
                                     "        )    \n" +
                                     "        VALUES    \n" +
                                     "        ( ?, ?, TRUNC(SYSDATE,'MI'), ?, 'Street Name', ?, ?, ?, 'Postcode', NULL)");
-                    PreparedStatement updAddPs = connection.prepareStatement(" UPDATE CUSTOMERS SET PREFERRED_ADDRESS = ? WHERE customer_id = ?");
-                    PreparedStatement addSeqPs = connection.prepareStatement("select address_seq.nextval from dual");
-                    ResultSet rs = addSeqPs.executeQuery()
+                    PreparedStatement updAddPs = connection.prepareStatement(" UPDATE CUSTOMERS SET PREFERRED_ADDRESS = ? WHERE customer_id = ?")
             ) {
                 List<Long> custIDLists = getCustomerDetailsByName(connection, firstName, lastName);
                 addSelectStatements(1);
                 thinkSleep();
                 if (custIDLists.size() > 0) {
-                    rs.next();
-                    Long addId = rs.getLong(1);
+                    long addId;
+                    try (PreparedStatement addSeqPs = connection.prepareStatement("select address_seq.nextval from dual");
+                         ResultSet rs = addSeqPs.executeQuery()) {
+                        rs.next();
+                        addId = rs.getLong(1);
+                    }
+                    addSelectStatements(1);
                     insAddPs.setLong(1, addId);
                     insAddPs.setLong(2, custIDLists.get(0));
                     insAddPs.setInt(3, RandomGenerator.randomInteger(1, HOUSE_NO_RANGE));
@@ -131,10 +134,10 @@ public class UpdateCustomerDetails extends OrderEntryProcess {
                     updAddPs.setLong(2, custIDLists.get(0));
                     updAddPs.execute();
                     addUpdateStatements(1);
+                    connection.commit();
+                    addCommitStatements(1);
                 }
             }
-            connection.commit();
-            addCommitStatements(1);
             processTransactionEvent(new JdbcTaskEvent(this, getId(), (System.nanoTime() - executeStart), true, getInfoArray()));
         } catch (SQLException sbe) {
             logger.log(Level.FINE, String.format("Exception : ", sbe.getMessage()));

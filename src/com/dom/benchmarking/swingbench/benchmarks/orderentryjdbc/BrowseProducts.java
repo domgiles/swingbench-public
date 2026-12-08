@@ -37,9 +37,8 @@ public class BrowseProducts extends OrderEntryProcess {
             long custID = RandomGenerator.randomLong(MIN_CUSTID, MAX_CUSTID);
             getCustomerDetails(connection, custID);
             addSelectStatements(1);
-            thinkSleep();
 
-            int numOfBrowseCategorys = RandomGenerator.randomInteger(1, MAX_BROWSE_CATEGORY);
+            int numOfBrowseCategorys = RandomGenerator.randomInteger(MIN_BROWSE_CATEGORY, MAX_BROWSE_CATEGORY);
 
             for (int i = 0; i < numOfBrowseCategorys; i++) {
                 double price = getProductDetailsByID(connection, RandomGenerator.randomInteger(MIN_PROD_ID, MAX_PROD_ID));

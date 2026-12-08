@@ -16,6 +16,7 @@ public abstract class OrderEntryProcess extends DatabaseTransaction {
 
     static final int MIN_CATEGORY = 1;
     static final int MAX_CATEGORY = 199;
+    static final int MIN_BROWSE_CATEGORY = 1;
     static final int MAX_BROWSE_CATEGORY = 24;
     static final int MAX_CREDITLIMIT = 50000;
     static final int MIN_CREDITLIMIT = 1000;

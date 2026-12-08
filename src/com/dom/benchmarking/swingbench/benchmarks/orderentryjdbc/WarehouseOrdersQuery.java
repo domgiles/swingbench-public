@@ -49,8 +49,10 @@ public class WarehouseOrdersQuery extends OrderEntryProcess {
         ) {
             ps.setInt(1, warehouseID);
             try (ResultSet rs = ps.executeQuery()) {
-                rs.next();
+                while (rs.next()) {}
             }
+            addSelectStatements(1);
+            thinkSleep();
             processTransactionEvent(new JdbcTaskEvent(this, getId(), (System.nanoTime() - executeStart), true, getInfoArray()));
         } catch (SQLException sbe) {
             logger.log(Level.FINE, String.format("Exception : ", sbe.getMessage()));

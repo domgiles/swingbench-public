@@ -51,13 +51,14 @@ public class NewOrderProcess extends OrderEntryProcess {
 
         try {
             long custID = RandomGenerator.randomLong(MIN_CUSTID, MAX_CUSTID);
-            logon(connection, custID);
-            addInsertStatements(1);
-            addCommitStatements(1);
             getCustomerDetails(connection, custID);
             getAddressDetails(connection, custID);
             getCardDetails(connection, custID);
             addSelectStatements(3);
+            thinkSleep();
+            logon(connection, custID);
+            addInsertStatements(1);
+            addCommitStatements(1);
             thinkSleep();
 
             int numOfBrowseCategorys = RandomGenerator.randomInteger(1, MAX_BROWSE_CATEGORY);
@@ -67,6 +68,7 @@ public class NewOrderProcess extends OrderEntryProcess {
                 addSelectStatements(1);
                 thinkSleep();
             }
+            thinkSleep();
             if (!productOrders.isEmpty()) {
                 long orderID;
                 try (PreparedStatement seqPs = connection.prepareStatement("select orders_seq.nextval from dual");
@@ -75,7 +77,6 @@ public class NewOrderProcess extends OrderEntryProcess {
                     orderID = rs.getLong(1);
                 }
                 addSelectStatements(1);
-                thinkSleep();
                 int wareHouseId = RandomGenerator.randomInteger(MIN_WAREHOUSE_ID, MAX_WAREHOUSE_ID);
                 Date orderDate = new Date(System.currentTimeMillis());
                 // TODO: Add insert columns to provide equivalence to PL/SQL version
@@ -105,6 +106,7 @@ public class NewOrderProcess extends OrderEntryProcess {
                     double price =
                             productOrders.get(lineItemID).getProductID();
                     quantity = productOrders.get(lineItemID).getQuantityAvailable(); // check to see if its in stock
+                    thinkSleep();
 
                     if (quantity > 0) {
                         try (PreparedStatement insIPs =
@@ -138,10 +140,6 @@ public class NewOrderProcess extends OrderEntryProcess {
                 }
 
                 addUpdateStatements(1);
-                thinkSleep();
-                //getOrderDetailsByOrderID(connection, orderID);
-                //addSelectStatements(1);
-                thinkSleep();
 
                 for (ProductDetails inventoryUpdate : itemsOrdered) {
                     try (PreparedStatement updIns = connection.prepareStatement("update inventories " + "set quantity_on_hand = quantity_on_hand - ? " + "where product_id = ? " + "and warehouse_id = ?")) {

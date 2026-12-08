@@ -151,10 +151,9 @@ public class NewCustomerProcess extends OrderEntryProcess {
                 cardID = rs.getLong(3);
 
                 addSelectStatements(1);
-                thinkSleep();
 
-                Date dob = new Date(System.currentTimeMillis() - (RandomGenerator.randomLong(18, 65) * 31556952000L));
-                Date custSince = new Date(System.currentTimeMillis() - (RandomGenerator.randomLong(1, 4) * 31556952000L));
+                Date dob = new Date(System.currentTimeMillis() - (RandomGenerator.randomLong(20, 60) * 31556952000L));
+                Date custSince = new Date(System.currentTimeMillis());
 
                 insPs1.setLong(1, custID);
                 insPs1.setString(2, firstName);
@@ -165,7 +164,7 @@ public class NewCustomerProcess extends OrderEntryProcess {
                 insPs1.setString(7, firstName + "." + lastName + "@" + "oracle.com");
                 insPs1.setInt(8, RandomGenerator.randomInteger(MIN_SALESID, MAX_SALESID));
                 insPs1.setDate(9, custSince);
-                insPs1.setString(10, "Ocasional");
+                insPs1.setString(10, "Occasional");
                 insPs1.setString(11, "Music");
                 insPs1.setDate(12, dob);
                 insPs1.setString(13, "Y");

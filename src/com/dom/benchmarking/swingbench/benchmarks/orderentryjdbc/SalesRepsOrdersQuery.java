@@ -29,7 +29,7 @@ public class SalesRepsOrdersQuery extends OrderEntryProcess {
 
         Connection connection = (Connection) params.get(SwingBenchTask.JDBC_CONNECTION);
         initJdbcTask();
-        int salesRepId = RandomGenerator.randomInteger(1, 1000);
+        int salesRepId = RandomGenerator.randomInteger(MIN_SALESID, MAX_SALESID);
         long executeStart = System.nanoTime();
 
         try (PreparedStatement ps = connection.prepareStatement(
@@ -52,8 +52,10 @@ public class SalesRepsOrdersQuery extends OrderEntryProcess {
                         "and customers.customer_id = tt.customer_id")) {
             ps.setInt(1, salesRepId);
             try (ResultSet rs = ps.executeQuery()) {
-                rs.next();
+                while (rs.next()) {}
             }
+            addSelectStatements(1);
+            thinkSleep();
             processTransactionEvent(new JdbcTaskEvent(this, getId(), (System.nanoTime() - executeStart), true, getInfoArray()));
         } catch (SQLException sbe) {
             logger.log(Level.FINE, String.format("Exception : ", sbe.getMessage()));
