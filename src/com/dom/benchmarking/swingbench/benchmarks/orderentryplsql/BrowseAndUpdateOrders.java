@@ -48,7 +48,7 @@ public class BrowseAndUpdateOrders extends OrderEntryProcess {
         long executeStart = System.nanoTime();
         initJdbcTask();
         try {
-            try (CallableStatement cs = connection.prepareCall("{? = call orderentry.browseandupdateorders(?,?,?)}")) {
+            try (CallableStatement cs = prepareTransactionCall(connection, "{? = call orderentry.browseandupdateorders(?,?,?)}")) {
                 cs.registerOutParameter(1, OracleTypes.VARCHAR);
                 cs.setLong(2, RandomGenerator.randomLong(MIN_CUSTID, MAX_CUSTID));
                 cs.setInt(3, (int) this.getMinSleepTime());

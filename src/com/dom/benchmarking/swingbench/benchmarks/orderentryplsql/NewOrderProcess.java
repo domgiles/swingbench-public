@@ -47,7 +47,7 @@ public class NewOrderProcess extends OrderEntryProcess {
         boolean sucessfulTransaction = true;
 
         try {
-            try (CallableStatement cs = connection.prepareCall("{? = call orderentry.neworder(?,?,?)}")) {
+            try (CallableStatement cs = prepareTransactionCall(connection, "{? = call orderentry.neworder(?,?,?)}")) {
                 cs.registerOutParameter(1, OracleTypes.VARCHAR);
                 cs.setLong(2, RandomGenerator.randomLong(MIN_CUSTID, MAX_CUSTID));
                 cs.setInt(3, (int) this.getMinSleepTime());

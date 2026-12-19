@@ -46,7 +46,7 @@ public class BrowseProducts extends OrderEntryProcess {
         initJdbcTask();
 
         try {
-            try (CallableStatement cs = connection.prepareCall("{? = call orderentry.browseproducts(?,?,?)}")) {
+            try (CallableStatement cs = prepareTransactionCall(connection, "{? = call orderentry.browseproducts(?,?,?)}")) {
                 cs.registerOutParameter(1, OracleTypes.VARCHAR);
                 cs.setLong(2, RandomGenerator.randomLong(MIN_CUSTID, MAX_CUSTID));
                 cs.setInt(3, (int) this.getMinSleepTime());

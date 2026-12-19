@@ -3,7 +3,7 @@ package com.dom.benchmarking.swingbench.benchmarks.orderentryjdbcac;
 
 import com.dom.benchmarking.swingbench.constants.Constants;
 import com.dom.benchmarking.swingbench.kernel.DatabaseTransaction;
-import com.dom.util.RandomUtilities;
+import com.dom.benchmarking.swingbench.utilities.RandomGenerator;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -295,7 +295,7 @@ public abstract class OrderEntryProcess extends DatabaseTransaction {
     public List<ProductDetails> getProductDetailsByCategory(Connection connection, int catID) throws
             SQLException {
         List<ProductDetails> result = new ArrayList<>();
-        int warehouseId = RandomUtilities.randomInteger(MIN_WAREHOUSE_ID, MAX_WAREHOUSE_ID);
+        int warehouseId = RandomGenerator.randomInteger(MIN_WAREHOUSE_ID, MAX_WAREHOUSE_ID);
         try (
                 PreparedStatement catPs = connection.prepareStatement(
                         "select  /*+ NO_MERGE(products) INDEX(i PROD_CATEGORY_IX) NO_INDEX(i PRODUCT_INFORMATION_PK) */ \n" +

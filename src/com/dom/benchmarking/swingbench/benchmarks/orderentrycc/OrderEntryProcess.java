@@ -4,7 +4,7 @@ package com.dom.benchmarking.swingbench.benchmarks.orderentrycc;
 import com.dom.benchmarking.swingbench.kernel.DatabaseTransaction;
 import com.dom.benchmarking.swingbench.kernel.SwingBenchException;
 import com.dom.benchmarking.swingbench.kernel.SwingBenchTask;
-import com.dom.util.RandomUtilities;
+import com.dom.benchmarking.swingbench.utilities.RandomGenerator;
 import com.dom.util.Utilities;
 import oracle.jdbc.OracleShardingKey;
 import oracle.jdbc.OracleType;
@@ -146,9 +146,9 @@ public abstract class OrderEntryProcess extends DatabaseTransaction {
     public int getRandomWarehouseId(String countryCode) {
         int[] range = warehouseMap.get(countryCode);
         if (range == null) {
-            return RandomUtilities.randomInteger(MIN_WAREHOUSE_ID, MAX_WAREHOUSE_ID + 1);
+            return RandomGenerator.randomInteger(MIN_WAREHOUSE_ID, MAX_WAREHOUSE_ID + 1);
         }
-        return RandomUtilities.randomInteger(range[0], range[1] + 1);
+        return RandomGenerator.randomInteger(range[0], range[1] + 1);
     }
 
     public void populateWarehouseMap(Connection connection) throws SQLException {

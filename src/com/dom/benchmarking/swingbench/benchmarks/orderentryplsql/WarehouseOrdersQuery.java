@@ -36,7 +36,7 @@ public class WarehouseOrdersQuery extends OrderEntryProcess {
         long executeStart = System.nanoTime();
         initJdbcTask();
         try {
-            try (CallableStatement cs = connection.prepareCall("{? = call orderentry.WarehouseOrdersQuery(?,?,?)}")) {
+            try (CallableStatement cs = prepareTransactionCall(connection, "{? = call orderentry.WarehouseOrdersQuery(?,?,?)}")) {
                 cs.registerOutParameter(1, OracleTypes.VARCHAR);
                 cs.setInt(2, warehouseID);
                 cs.setInt(3, (int) this.getMinSleepTime());

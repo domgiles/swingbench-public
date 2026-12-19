@@ -36,7 +36,7 @@ public class SalesRepsOrdersQuery extends OrderEntryProcess {
         initJdbcTask();
 
         try {
-            try (CallableStatement cs = connection.prepareCall("{? = call orderentry.SalesRepsQuery(?,?,?)}")) {
+            try (CallableStatement cs = prepareTransactionCall(connection, "{? = call orderentry.SalesRepsQuery(?,?,?)}")) {
                 cs.registerOutParameter(1, OracleTypes.VARCHAR);
                 cs.setInt(2, salesRepId);
                 cs.setInt(3, (int) this.getMinSleepTime());

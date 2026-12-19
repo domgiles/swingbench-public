@@ -119,7 +119,7 @@ public class UpdateCustomerDetailsV2 extends OrderEntryProcess {
         long executeStart = System.nanoTime();
         initJdbcTask();
         try {
-            try (CallableStatement cs = connection.prepareCall("{? = call orderentry.updateCustomerDetails(?,?,?,?,?,?,?)}")) {
+            try (CallableStatement cs = prepareTransactionCall(connection, "{? = call orderentry.updateCustomerDetails(?,?,?,?,?,?,?)}")) {
                 cs.registerOutParameter(1, OracleTypes.VARCHAR);
                 cs.setString(2, firstName);
                 cs.setString(3, lastName);

@@ -48,7 +48,7 @@ public class ProcessOrders extends OrderEntryProcess {
         initJdbcTask();
 
         try {
-            try (CallableStatement cs = connection.prepareCall("{? = call orderentry.processorders(?,?,?)}")) {
+            try (CallableStatement cs = prepareTransactionCall(connection, "{? = call orderentry.processorders(?,?,?)}")) {
                 cs.registerOutParameter(1, OracleTypes.VARCHAR);
                 cs.setInt(2, (int) RandomGenerator.randomInteger(MIN_WAREHOUSE_ID, MAX_WAREHOUSE_ID));
                 cs.setInt(3, (int) this.getMinSleepTime());
