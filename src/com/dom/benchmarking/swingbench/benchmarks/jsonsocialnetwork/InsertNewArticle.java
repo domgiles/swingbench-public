@@ -8,6 +8,7 @@ import com.dom.benchmarking.swingbench.utilities.RandomGenerator;
 import com.dom.datagen.constants.Constants;
 import com.dom.datagen.kernel.utilities.Random;
 import com.dom.util.Utilities;
+import oracle.jdbc.OracleTypes;
 import oracle.soda.OracleCollection;
 import oracle.soda.OracleDatabase;
 import oracle.soda.OracleDocument;
@@ -73,7 +74,10 @@ public class InsertNewArticle extends DatabaseTransaction {
 		client = new OracleRDBMSClient(prop);
 		sdf.setTimeZone(java.util.TimeZone.getTimeZone("GMT"));
 		jsonFactory = Json.createBuilderFactory(null);
-		random = new Random(Constants.RandomType.MERSENNE, System.nanoTime());
+		// Seeded from this thread's generator, not System.nanoTime(): sessions that start together can read
+		// the same nanoTime, and two users with the same seed insert identical articles (same unique title).
+		// A deterministic workload seeds the thread's generator per user, so its runs still repeat.
+		random = new Random(Constants.RandomType.MERSENNE, RandomGenerator.randomLong(1, Integer.MAX_VALUE));
 
 		File firstNamesFile = new File(FIRST_NAMES_FILE);
 		File lastNamesFile = new File(LAST_NAMES_FILE);
@@ -92,7 +96,7 @@ public class InsertNewArticle extends DatabaseTransaction {
 							"FROM ARTICLES_METADATA\n" +
 							"WHERE METADATA_KEY = 'MODE'")) {
 						if (rs.next()) {
-							jdvMode = "JDV".equalsIgnoreCase("JDV");
+							jdvMode = "JDV".equalsIgnoreCase(rs.getString(1));
 						}
 						else {
 							jdvMode = false;
@@ -166,7 +170,7 @@ public class InsertNewArticle extends DatabaseTransaction {
 
 						// comments
 						final JsonArrayBuilder commentsBuilder = jsonFactory.createArrayBuilder();
-						final int comments = random.randomInteger(0, 200);
+						final int comments = random.randomInteger(0, 20);
 						for (int j = 0; j < comments; j++) {
 							String comment = getRandomText(random, 8, 500);
 							commentsBuilder.add(jsonFactory.createObjectBuilder().add("peopleId", peopleIds.get(random.randomInteger(0, peopleIds.size()))).add("comment", comment).add("url", String.format("./articles/%s/comments/%d", _id, j + 1)));
@@ -183,9 +187,9 @@ public class InsertNewArticle extends DatabaseTransaction {
 
 						JsonObject articleJSON = jsonFactory.createObjectBuilder()
 								//.add("_id", _id)
-								.add("title", getRandomText(random, 20, 120))
+								.add("title", getRandomText(random, 40, 120))
 								.add("createdOn", sdf.format(java.util.Date.from(Instant.ofEpochSecond(RandomGenerator.randomLong(1, System.currentTimeMillis() / 1000)))))
-								.add("text", getRandomText(random, 500, 10000))
+								.add("text", getRandomText(random, 200, 2000))
 								.add("tags", arrayTags)
 								.add("categories", arrayCategories)
 								.add("comments", arrayComments)
@@ -193,7 +197,7 @@ public class InsertNewArticle extends DatabaseTransaction {
 								.build();
 
 
-//						ps.setObject(1, articleJSON.toString(), OracleTypes.JSON);
+						ps.setObject(1, articleJSON.toString(), OracleTypes.JSON);
 
 					ps.executeUpdate();
 					addInsertStatements(1);
@@ -239,7 +243,7 @@ public class InsertNewArticle extends DatabaseTransaction {
 
 					// comments
 					final JsonArrayBuilder commentsBuilder = jsonFactory.createArrayBuilder();
-					final int comments = random.randomInteger(0, 200);
+					final int comments = random.randomInteger(0, 20);
 					for (int j = 0; j < comments; j++) {
 						String comment = getRandomText(random, 8, 500);
 						commentsBuilder.add(jsonFactory.createObjectBuilder().add("name", String.format("%s %s", firstNames.get(RandomGenerator.randomInteger(0, firstNames.size())), lastNames.get(RandomGenerator.randomInteger(0, lastNames.size())))).add("comment", comment).add("url", String.format("./articles/%s/comments/%d", _id, j + 1)));
@@ -275,9 +279,9 @@ public class InsertNewArticle extends DatabaseTransaction {
 
 					JsonObject articleJSON = jsonFactory.createObjectBuilder()
 							.add("_id", _id)
-							.add("title", getRandomText(random, 20, 120))
+							.add("title", getRandomText(random, 40, 120))
 							.add("createdOn", sdf.format(java.util.Date.from(Instant.ofEpochSecond(RandomGenerator.randomLong(1, System.currentTimeMillis() / 1000)))))
-							.add("text", getRandomText(random, 500, 10000))
+							.add("text", getRandomText(random, 200, 2000))
 							.add("tags", arrayTags)
 							.add("categories", arrayCategories)
 							.add("comments", arrayComments)

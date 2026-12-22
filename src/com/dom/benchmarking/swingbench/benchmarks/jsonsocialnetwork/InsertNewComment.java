@@ -80,7 +80,7 @@ public class InsertNewComment extends DatabaseTransaction {
 												   "FROM ARTICLES_METADATA\n" +
 												   "WHERE METADATA_KEY = 'MODE'")) {
 					if (rs.next()) {
-						jdvMode = "JDV".equalsIgnoreCase("JDV");
+						jdvMode = "JDV".equalsIgnoreCase(rs.getString(1));
 					}
 				}
 

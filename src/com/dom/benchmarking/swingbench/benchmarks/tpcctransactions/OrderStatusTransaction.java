@@ -66,16 +66,16 @@ public class OrderStatusTransaction extends TPCTransaction {
         long start = System.nanoTime();
 
         // Randomize or use provided inputs (local by default)
-        int wId = optInt(params, "W_ID", RandomGenerator.randomInteger(1, maxWarehouseCount));
-        int dId = optInt(params, "D_ID", RandomGenerator.randomInteger(1, 10));
+        int wId = optInt(params, "W_ID", randomWarehouse());
+        int dId = optInt(params, "D_ID", randomDistrict());
 
         boolean local = true; // TPC-C OS uses the customer's home W/D; keep local semantics
         int cWId = optInt(params, "C_W_ID", local ? wId : wId);
         int cDId = optInt(params, "C_D_ID", local ? dId : dId);
 
-        boolean byLastName = !params.containsKey("C_ID") && RandomGenerator.randomInteger(1, 100) <= 60;
+        boolean byLastName = !params.containsKey("C_ID") && percent(60);
         Integer cIdParam = (params.get("C_ID") instanceof Number n) ? n.intValue() : null;
-        String cLastParam = (params.get("C_LAST") instanceof String s) ? s : randomLastName(RandomGenerator.randomInteger(1, 3000));
+        String cLastParam = (params.get("C_LAST") instanceof String s) ? s : randomCustomerLastName();
 
         try {
             // 1) Identify customer (by ID or last name)
@@ -83,9 +83,9 @@ public class OrderStatusTransaction extends TPCTransaction {
             String cFirst, cMiddle, cLast;
             double cBalance;
 
-            if (!byLastName && cIdParam != null) {
+            if (!byLastName) {
                 // Search by customer id
-                cId = cIdParam;
+                cId = (cIdParam != null) ? cIdParam : randomCustomer();
                 try (PreparedStatement ps = connection.prepareStatement(SQL_CUST_BY_ID)) {
                     ps.setInt(1, cWId);
                     ps.setInt(2, cDId);

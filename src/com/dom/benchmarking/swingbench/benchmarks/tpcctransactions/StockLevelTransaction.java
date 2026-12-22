@@ -26,7 +26,7 @@ import java.util.logging.Logger;
  * Optional params:
  * - "W_ID" (int)
  * - "D_ID" (int)
- * - "THRESHOLD" (int; default 10, range 1..100)
+ * - "THRESHOLD" (int; default random 10..20 as in TPC-C, range 1..100)
  * - "L" (int; default 20, range >=1)
  */
 public class StockLevelTransaction extends TPCTransaction {
@@ -59,9 +59,9 @@ public class StockLevelTransaction extends TPCTransaction {
 
         long start = System.nanoTime();
 
-        int wId = optInt(params, "W_ID", RandomGenerator.randomInteger(1, maxWarehouseCount));
-        int dId = optInt(params, "D_ID", RandomGenerator.randomInteger(1, 10));
-        int threshold = clampInt(optInt(params, "THRESHOLD", 10), 1, 100);
+        int wId = optInt(params, "W_ID", randomWarehouse());
+        int dId = optInt(params, "D_ID", randomDistrict());
+        int threshold = clampInt(optInt(params, "THRESHOLD", between(10, 20)), 1, 100);
         int lastL = Math.max(1, optInt(params, "L", 20));
 
         try {

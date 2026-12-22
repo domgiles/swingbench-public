@@ -39,7 +39,7 @@ public class BrowseMovies extends MovieStream {
             fireLogonEvent(connection, customerJ);
             addInsertStatements(1);
             ArrayList<Integer> bm = browseMovies(connection);
-            long movieID = RandomGenerator.randomInteger(0,bm.size());
+            long movieID = bm.get(RandomGenerator.randomInteger(0, bm.size()));
             JsonObject movieJ = getMovieAsJson(connection, movieID);
             addSelectStatements(1);
             processTransactionEvent(new JdbcTaskEvent(this, getId(), (System.nanoTime() - executeStart), true, getInfoArray()));

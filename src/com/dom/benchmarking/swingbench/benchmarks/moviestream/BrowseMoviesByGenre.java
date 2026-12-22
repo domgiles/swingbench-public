@@ -42,32 +42,32 @@ public class BrowseMoviesByGenre extends MovieStream {
             addSelectStatements(1);
             fireLogonEvent(connection, customerJ);
             addInsertStatements(1);
-            String genere = genreList.get(RandomGenerator.randomInteger(0, NUMBEROFGENRE));
+            String genre = genreList.get(RandomGenerator.randomInteger(0, NUMBEROFGENRE));
             if (RandomGenerator.randomInteger(1, 3) == 1) {
                 try (PreparedStatement ps = connection.prepareStatement("select * from MOVIE where json_textcontains(GENRES, '$', ?) order by year desc FETCH FIRST 16 rows only")) {
-                    ps.setString(1, genere);
+                    ps.setString(1, genre);
                     try (ResultSet rs = ps.executeQuery()) {
                         if (rs.next()) {
                             long movieID = rs.getLong(1);
                             JsonObject movieJ = getMovieAsJson(connection, movieID);
                             addSelectStatements(1);
-//                            logger.finest(String.format("Gerere = %s, Movie ID = %d, Movie Name = %s\n", genere, movieID, movieName));
+//                            logger.finest(String.format("Genre = %s, Movie ID = %d, Movie Name = %s\n", genre, movieID, movieName));
                         }
                     }
                 }
             } else {
                 String logicOperator = (RandomGenerator.randomInteger(1, 3) == 1) ? "&" : "|";
-                String genere1 = genreList.get(RandomGenerator.randomInteger(0, NUMBEROFGENRE));
-                String genere2 = genreList.get(RandomGenerator.randomInteger(0, NUMBEROFGENRE));
-                String genereQuery = String.format("%s%s%s", genere1, logicOperator, genere2);
+                String genre1 = genreList.get(RandomGenerator.randomInteger(0, NUMBEROFGENRE));
+                String genre2 = genreList.get(RandomGenerator.randomInteger(0, NUMBEROFGENRE));
+                String genreQuery = String.format("%s%s%s", genre1, logicOperator, genre2);
                 try (PreparedStatement ps = connection.prepareStatement("select * from MOVIE where json_textcontains(GENRES, '$', ?) order by year desc FETCH FIRST 16 rows only")) {
-                    ps.setString(1, genereQuery);
+                    ps.setString(1, genreQuery);
                     try (ResultSet rs = ps.executeQuery()) {
                         if (rs.next()) {
                             long movieID = rs.getLong(1);
                             JsonObject movieJ = getMovieAsJson(connection, movieID);
                             addSelectStatements(1);
-//                            logger.finest(String.format("genereQuery = %s, Movie ID = %d, Movie Name = %s\n", genereQuery, movieID, movieName));
+//                            logger.finest(String.format("genreQuery = %s, Movie ID = %d, Movie Name = %s\n", genreQuery, movieID, movieName));
                         }
                     }
                 }

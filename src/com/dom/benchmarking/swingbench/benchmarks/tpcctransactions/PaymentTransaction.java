@@ -82,20 +82,20 @@ public class PaymentTransaction extends TPCTransaction {
         long start = System.nanoTime();
 
         // Randomize or use provided inputs
-        int wId = optInt(params, "W_ID", RandomGenerator.randomInteger(1, maxWarehouseCount));
-        int dId = optInt(params, "D_ID", RandomGenerator.randomInteger(1, 10));
+        int wId = optInt(params, "W_ID", randomWarehouse());
+        int dId = optInt(params, "D_ID", randomDistrict());
 
-        boolean localPayment = RandomGenerator.randomInteger(1, 100) <= 85;
-        int cWId = optInt(params, "C_W_ID", localPayment ? wId : pickRemoteWarehouse(wId));
-        int cDId = optInt(params, "C_D_ID", localPayment ? dId : RandomGenerator.randomInteger(1, 10));
+        boolean localPayment = percent(85);
+        int cWId = optInt(params, "C_W_ID", localPayment ? wId : remoteWarehouse(wId));
+        int cDId = optInt(params, "C_D_ID", localPayment ? dId : randomDistrict());
 
-        boolean byLastName = !params.containsKey("C_ID") && RandomGenerator.randomInteger(1, 100) <= 60;
+        boolean byLastName = !params.containsKey("C_ID") && percent(60);
         Integer cIdParam = (params.get("C_ID") instanceof Number n) ? n.intValue() : null;
-        String cLastParam = (params.get("C_LAST") instanceof String s) ? s : randomLastName(RandomGenerator.randomInteger(1, 3000));
+        String cLastParam = (params.get("C_LAST") instanceof String s) ? s : randomCustomerLastName();
 
         double hAmount = params.get("H_AMOUNT") instanceof Number n
                 ? clipAmount(n.doubleValue())
-                : randomAmount();
+                : randomPaymentAmount();
 
         boolean committed = false;
 
@@ -150,9 +150,9 @@ public class PaymentTransaction extends TPCTransaction {
             int cPaymentCnt;
             String cData;
 
-            if (!byLastName && cIdParam != null) {
+            if (!byLastName) {
                 // by customer id
-                cId = cIdParam;
+                cId = (cIdParam != null) ? cIdParam : randomCustomer();
                 try (PreparedStatement ps = connection.prepareStatement(SQL_CUST_BY_ID_FOR_UPDATE)) {
                     ps.setInt(1, cWId);
                     ps.setInt(2, cDId);
@@ -282,11 +282,6 @@ public class PaymentTransaction extends TPCTransaction {
 
     // -------- Helpers --------
 
-    private static double randomAmount() {
-        // Random 1.00 .. 5000.00
-        int cents = RandomGenerator.randomInteger(100, 500000);
-        return cents / 100.0;
-    }
 
     private static double clipAmount(double v) {
         if (v < 1.0) return 1.0;
@@ -294,14 +289,6 @@ public class PaymentTransaction extends TPCTransaction {
         return v;
     }
 
-    private static int pickRemoteWarehouse(int homeW) {
-        if (maxWarehouseCount <= 1) return homeW;
-        int w;
-        do {
-            w = RandomGenerator.randomInteger(1, maxWarehouseCount);
-        } while (w == homeW);
-        return w;
-    }
 
     // Simple last-name generator placeholder (TPC-C uses a deterministic syllable method)
 //    private static String randomLastName() {

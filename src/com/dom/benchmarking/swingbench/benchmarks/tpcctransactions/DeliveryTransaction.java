@@ -30,7 +30,6 @@ public class DeliveryTransaction extends TPCTransaction {
 
     private static final Logger logger = Logger.getLogger(DeliveryTransaction.class.getName());
 
-    private static final int MAX_W_ID_DEFAULT = 10;
 
     // SQL statements
     private static final String SQL_FIND_OLDEST_NEW_ORDER =
@@ -62,8 +61,8 @@ public class DeliveryTransaction extends TPCTransaction {
 
         long start = System.nanoTime();
 
-        int wId = optInt(params, "W_ID", RandomGenerator.randomInteger(1, MAX_W_ID_DEFAULT));
-        int carrierId = optInt(params, "O_CARRIER_ID", RandomGenerator.randomInteger(1, 10));
+        int wId = optInt(params, "W_ID", randomWarehouse());
+        int carrierId = optInt(params, "O_CARRIER_ID", between(1, 10));
 
         boolean committed = false;
         boolean originalAutoCommit = true;
@@ -206,7 +205,7 @@ public class DeliveryTransaction extends TPCTransaction {
 
     @Override
     public void init(Map<String, Object> param) throws SwingBenchException {
-
+        fetchWarehouseCount((Connection) param.get(SwingBenchTask.JDBC_CONNECTION));
     }
 
     @Override

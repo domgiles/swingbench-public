@@ -175,31 +175,31 @@ public abstract class MovieStream extends DatabaseTransaction {
     }
 
     protected ArrayList<Integer> browseMovies(Connection connection) throws SQLException, JMSException {
-        ArrayList<String> genereListClone = (ArrayList<String>) genreList.clone();
+        ArrayList<String> genreListClone = (ArrayList<String>) genreList.clone();
         ArrayList<String> genreBrowseList = new ArrayList<>();
         ArrayList<Integer> browsedMovies = new ArrayList<>();
 
         for (int i = 0; i < 4; i++) {
             int _sampleNumber = RandomGenerator.randomInteger(0, NUMBEROFGENRE - i);
-            genreBrowseList.add(genereListClone.get(_sampleNumber));
-            genereListClone.remove(_sampleNumber);
+            genreBrowseList.add(genreListClone.get(_sampleNumber));
+            genreListClone.remove(_sampleNumber);
         }
         addInsertStatements(1);
-        // Try to simulate getting 4 different random sets of movies for users to browse by genere
+        // Try to simulate getting 4 different random sets of movies for users to browse by genre
         try (PreparedStatement ps = connection.prepareStatement("with random_selection as (select *\n" +
                 "                          from MOVIE\n" +
                 "                          where json_textcontains(GENRES, '$', ?))\n" +
                 "select *\n" +
                 "from random_selection\n" +
                 "SAMPLE (10)")) {
-            for (String genere : genreBrowseList) {
-                ps.setString(1, genere);
+            for (String genre : genreBrowseList) {
+                ps.setString(1, genre);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         Integer movieID = rs.getInt(1);
                         String movieName = rs.getString(2);
                         browsedMovies.add(movieID);
-//                            logger.finest(String.format("Gerere = %s, Movie ID = %d, Movie Name = %s\n", genere, movieID, movieName));
+//                            logger.finest(String.format("Genre = %s, Movie ID = %d, Movie Name = %s\n", genre, movieID, movieName));
                     }
                 }
                 addSelectStatements(1);

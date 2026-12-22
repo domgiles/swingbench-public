@@ -41,11 +41,6 @@ public class NewOrderTransaction extends TPCTransaction {
 
     // Simple bounds for randomization when params are not supplied
 
-    private static final int MAX_ITEMS_CATALOG = 100000; // Typical TPC-C I_ID range
-    private static final int MIN_OL_CNT = 5;  // per spec: 5..15
-    private static final int MAX_OL_CNT = 15;
-    private static final int MIN_QTY = 1;     // per spec: 1..10
-    private static final int MAX_QTY = 10;
 
     // SQL statements
     private static final String SQL_GET_WAREHOUSE =
@@ -104,9 +99,9 @@ public class NewOrderTransaction extends TPCTransaction {
         boolean success = false;
 
         // Supply defaults or take provided params
-        int wId = optInt(params, "W_ID", RandomGenerator.randomInteger(1, maxWarehouseCount));
-        int dId = optInt(params, "D_ID", RandomGenerator.randomInteger(1, 10));
-        int cId = optInt(params, "C_ID", RandomGenerator.randomInteger(1, 3000)); // typical 3k customers per district
+        int wId = optInt(params, "W_ID", randomWarehouse());
+        int dId = optInt(params, "D_ID", randomDistrict());
+        int cId = optInt(params, "C_ID", randomCustomer());
 
         OrderLines orderLines = readOrRandomizeOrderLines(params, wId);
 
@@ -369,32 +364,17 @@ public class NewOrderTransaction extends TPCTransaction {
             return new OrderLines(items, swids, qtys, allLocal);
         }
 
-        // Randomization path
-        int olCnt = RandomGenerator.randomInteger(MIN_OL_CNT, MAX_OL_CNT);
-        List<Integer> items = new ArrayList<>(olCnt);
-        List<Integer> swids = new ArrayList<>(olCnt);
-        List<Integer> qtys = new ArrayList<>(olCnt);
+        // Randomization path: the shared generator, the same lines the server-side transaction gets
+        int[][] lines = randomOrderLines(homeWId);
+        List<Integer> items = new ArrayList<>(lines[0].length);
+        List<Integer> swids = new ArrayList<>(lines[0].length);
+        List<Integer> qtys = new ArrayList<>(lines[0].length);
         boolean allLocal = true;
-
-        // 1% chance of a remote line (classic TPC-C); adjust as desired
-        boolean includeRemote = RandomGenerator.randomInteger(1, 100) == 1;
-
-        for (int i = 0; i < olCnt; i++) {
-            items.add(RandomGenerator.randomInteger(1, MAX_ITEMS_CATALOG));
-            int supplyW = homeWId;
-            if (includeRemote) {
-                // pick a different warehouse in [1..MAX_W_ID_DEFAULT], not equal to homeWId
-                int w;
-                if (maxWarehouseCount > 1) {
-                    do {
-                        w = RandomGenerator.randomInteger(1, maxWarehouseCount);
-                    } while (w == homeWId);
-                    supplyW = w;
-                    allLocal = false;
-                }
-            }
-            swids.add(supplyW);
-            qtys.add(RandomGenerator.randomInteger(MIN_QTY, MAX_QTY));
+        for (int i = 0; i < lines[0].length; i++) {
+            items.add(lines[0][i]);
+            swids.add(lines[1][i]);
+            qtys.add(lines[2][i]);
+            if (lines[1][i] != homeWId) allLocal = false;
         }
         return new OrderLines(items, swids, qtys, allLocal);
     }
