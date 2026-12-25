@@ -1,6 +1,6 @@
 package com.dom.benchmarking.swingbench.benchmarks.orderentryplsql;
 
-import com.dom.benchmarking.swingbench.utilities.RandomGenerator;
+import com.dom.benchmarking.swingbench.utilities.SeededCall;
 
 
 import com.dom.benchmarking.swingbench.constants.Constants;
@@ -29,26 +29,11 @@ public abstract class OrderEntryProcess extends DatabaseTransaction {
     private final static Object lock = new Object();
 
     /**
-     * Prepares one of the package's transaction calls ({@code "{? = call orderentry.x(?,...)}"}).
-     * <p>
-     * In a deterministic workload the call is wrapped in a block that first seeds dbms_random, which
-     * the package draws most of its values from, with a seed from this transaction's generator. It is
-     * still one round trip, and works with pooled connections (the seed goes with the transaction).
-     * The call's binds keep their numbers: binds are numbered in the order they appear, and the seed
-     * comes after them in the text (it is bound here). Otherwise the call is unchanged.
+     * Prepares one of the package's transaction calls ({@code "{? = call orderentry.x(?,...)}"}),
+     * seeding dbms_random first in a deterministic workload: see {@link SeededCall}.
      */
     protected CallableStatement prepareTransactionCall(Connection connection, String call) throws SQLException {
-        if (!RandomGenerator.isSeeded()) {
-            return connection.prepareCall(call);
-        }
-        String body = call.trim();
-        body = body.substring(1, body.length() - 1).trim();                  // without { }
-        String procedure = body.substring(body.indexOf("call ") + "call ".length());
-        String plsql = body.startsWith("?") ? "? := " + procedure : procedure;
-        int binds = (int) plsql.chars().filter(ch -> ch == '?').count();
-        CallableStatement cs = connection.prepareCall("declare procedure tx is begin " + plsql + "; end; begin dbms_random.seed(?); tx; end;");
-        cs.setInt(binds + 1, RandomGenerator.randomInteger(0, Integer.MAX_VALUE));
-        return cs;
+        return SeededCall.prepare(connection, call);
     }
 
     public void commit(Connection connection) throws SQLException {

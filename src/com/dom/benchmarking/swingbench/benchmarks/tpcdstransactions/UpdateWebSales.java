@@ -4,6 +4,7 @@ import com.dom.benchmarking.swingbench.event.JdbcTaskEvent;
 import com.dom.benchmarking.swingbench.kernel.DatabaseTransaction;
 import com.dom.benchmarking.swingbench.kernel.SwingBenchException;
 import com.dom.benchmarking.swingbench.kernel.SwingBenchTask;
+import com.dom.benchmarking.swingbench.utilities.SeededCall;
 
 import java.math.BigDecimal;
 import java.sql.CallableStatement;
@@ -38,7 +39,7 @@ public class UpdateWebSales extends DatabaseTransaction {
 
         try {
             try {
-                CallableStatement cs = connection.prepareCall("{? = call pkg_tpcds_transactions.UpdateWebSales(?,?)}");
+                CallableStatement cs = SeededCall.prepare(connection, "{? = call pkg_tpcds_transactions.UpdateWebSales(?,?)}");
                 cs.registerOutParameter(1, OracleTypes.ARRAY, "INTEGER_RETURN_ARRAY");
                 cs.setInt(2, (int) this.getMinSleepTime());
                 cs.setInt(3, (int) this.getMaxSleepTime());
