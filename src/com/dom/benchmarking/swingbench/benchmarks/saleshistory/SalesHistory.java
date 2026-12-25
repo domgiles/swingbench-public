@@ -21,7 +21,8 @@ public abstract class SalesHistory extends DatabaseTransaction {
     private static List<String> years = new ArrayList<>();
     private static List<String> products = new ArrayList<>();
     private static List<String> quarters = new ArrayList<>();
-    private static boolean dataCached = false;
+    // volatile: users log on in parallel and check this outside the lock (double-checked locking)
+    private static volatile boolean dataCached = false;
     protected static Object lock = new Object();
 
     public SalesHistory() {
