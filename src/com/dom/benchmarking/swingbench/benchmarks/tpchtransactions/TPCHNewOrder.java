@@ -4,7 +4,7 @@ import com.dom.benchmarking.swingbench.event.JdbcTaskEvent;
 import com.dom.benchmarking.swingbench.kernel.DatabaseTransaction;
 import com.dom.benchmarking.swingbench.kernel.SwingBenchException;
 import com.dom.benchmarking.swingbench.kernel.SwingBenchTask;
-import com.dom.util.RandomUtilities;
+import com.dom.benchmarking.swingbench.utilities.RandomGenerator;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -40,16 +40,16 @@ public class TPCHNewOrder extends DatabaseTransaction {
                 if (rs.next()) {
                     long newID = rs.getLong(1);
                     ps2.setLong(1, newID);
-                    ps2.setLong(2, RandomUtilities.randomLong(1,1500));
+                    ps2.setLong(2, RandomGenerator.randomLong(1,1500));
                     ps2.setString(3, "O");
-                    ps2.setDouble(4, RandomUtilities.randomDouble(10.5,100.1));
+                    ps2.setDouble(4, RandomGenerator.randomDouble(10.5,100.1));
                     //Ucccck!! Don't do the following
-                    Date t =  RandomUtilities.randomDate(new Date(), 100);
+                    Date t =  RandomGenerator.randomRealDate(new Date(), 100);
                     ps2.setDate(5, new java.sql.Date(t.getTime()));
-                    ps2.setString(6, RandomUtilities.randomAlpha(5, 15));
-                    ps2.setString(7, RandomUtilities.randomAlpha(5, 15));
-                    ps2.setLong(8, RandomUtilities.randomLong(1,10));
-                    ps2.setString(9, RandomUtilities.randomAlpha(20,75));
+                    ps2.setString(6, RandomGenerator.randomAlpha(5, 15));
+                    ps2.setString(7, RandomGenerator.randomAlpha(5, 15));
+                    ps2.setLong(8, RandomGenerator.randomLong(1,10));
+                    ps2.setString(9, RandomGenerator.randomAlpha(20,75));
                     ps2.executeUpdate();
                     ps3.setLong(1, newID);
                     try (ResultSet rs2 = ps3.executeQuery()) {

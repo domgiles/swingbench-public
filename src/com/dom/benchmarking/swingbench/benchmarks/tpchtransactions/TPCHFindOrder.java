@@ -4,7 +4,7 @@ import com.dom.benchmarking.swingbench.event.JdbcTaskEvent;
 import com.dom.benchmarking.swingbench.kernel.DatabaseTransaction;
 import com.dom.benchmarking.swingbench.kernel.SwingBenchException;
 import com.dom.benchmarking.swingbench.kernel.SwingBenchTask;
-import com.dom.util.RandomUtilities;
+import com.dom.benchmarking.swingbench.utilities.RandomGenerator;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -36,7 +36,7 @@ public class TPCHFindOrder extends DatabaseTransaction {
 
             try (ResultSet rs = ps2.executeQuery()) {
                 if (rs.next()) {
-                    long id_search = RandomUtilities.randomLong(1, rs.getLong(1));
+                    long id_search = RandomGenerator.randomLong(1, rs.getLong(1));
                     ps.setLong(1, id_search);
                     try (ResultSet rs2 = ps.executeQuery()) {
                         if (rs2.next()) {
