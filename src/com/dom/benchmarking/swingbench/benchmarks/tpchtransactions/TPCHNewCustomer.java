@@ -18,6 +18,9 @@ public class TPCHNewCustomer extends DatabaseTransaction {
 
     private static final Logger logger = Logger.getLogger(TPCHNewCustomer.class.getName());
 
+    /** TPC-H has 25 nations, numbered from 0. */
+    private static final int NATIONS = 25;
+
     @Override
     public void init(Map<String, Object> param) throws SwingBenchException {
 
@@ -41,7 +44,7 @@ public class TPCHNewCustomer extends DatabaseTransaction {
                     ps2.setLong(1, newID);
                     ps2.setString(2, RandomGenerator.randomAlpha(10,25));
                     ps2.setString(3, RandomGenerator.randomAlpha(15,40));
-                    ps2.setInt(4, RandomGenerator.randomInteger(1,255));
+                    ps2.setInt(4, RandomGenerator.randomInteger(0, NATIONS));
                     ps2.setString(5, RandomGenerator.randomAlpha(15,15));
                     ps2.setDouble(6, RandomGenerator.randomDouble(10.0f, 200.0f));
                     ps2.setString(7, RandomGenerator.randomAlpha(5, 10));
