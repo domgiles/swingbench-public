@@ -17,7 +17,7 @@ For problems please raise an issue on this website (In the menu at the top of th
 ### Swingbench 3.0
 Swingbench 3.0 is the [latest build](https://github.com/domgiles/swingbench-public/releases/tag/latest). To get it simply download the swingbench zip file listed under "Assets". It's rebuilt whenever the code changes. I'm keeping 2.8 as the production release for the moment, whilst a few more of you have a chance to try 3.0 out. You can get that from the [downloads page](https://www.dominicgiles.com/downloads/) on my website. You'll need Java 17 or later for both of them, and an Oracle Database (19c, 21c or 26ai).
 
-![Swingbench](img/swingbench.png)
+![Swingbench](img/swingbench-3-window.png)
 
 Quite a lot has changed. These are the highlights, with a link to the guide for each of them
 * **[A new look](https://www.dominicgiles.com/swingbench/window/)** : All of the settings are in one place on the left, and what's happening is on the right. You can change the number of users and the think times whilst it's running. The [web console](https://www.dominicgiles.com/swingbench/web-console/) has the same layout
@@ -64,7 +64,7 @@ Or on Windows from the winbin directory
 ```cmd
 oewizard.bat
 ```
-![Loading the data with oewizard](img/wizard.png)
+![Loading the data with oewizard](img/swingbench-3-wizard.png)
 
 The wizard will walk you through the various options you can specify for the configuration of the database schema. Enabling you to define its size and what features of the Oracle Database you want to use or even how many threads you want to use in the data generation. Before it creates anything it checks that you have the privileges and the space that you need. It will then create the user, tables, logic and generate the data directly into the database, and you can watch it as it goes. After it completes generating the data it will then index and analyse the tables. Its final step will be to validate the schema to ensure everything has been created correctly. If it hasn't it might be possible to use the ```sbutil``` command line tool to rebuild certain aspects, such as the indexes or stored procedures.
 
@@ -136,7 +136,7 @@ Usage: WebServer [port] [--config <file>] [--debug]
 ```
 Open a browser and visit ```http://localhost:8080``` to access the web front end. You should see the following
 
-![Web Front End Screenshot](img/webfrontend.png)
+![Web Front End Screenshot](img/swingbench-3-web-console.png)
 
 Before running a workload press "Open" and pick one of the config files. You can then change any of the settings in the same way as you would in swingbench. If you want to keep your changes press "Save".
 
@@ -147,7 +147,7 @@ Then press "Start run". You can change the users and think times as it runs, and
 ### Comparing Runs
 The "History" tab in both swingbench and the web front end lists every run stored in the schema you're connected to. It doesn't matter which of the front ends they came from. Tick between two and six runs and press "Compare".
 
-![Comparing three Order Entry runs](img/compare.png)
+![Comparing three Order Entry runs](img/swingbench-3-compare.png)
 
 The oldest run is used as the baseline and everything else is measured against it. There's more on this in [Past runs and comparisons](https://www.dominicgiles.com/swingbench/history/).
 
