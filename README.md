@@ -14,17 +14,40 @@ I will also host the latest build of the code at this location as well as the so
 
 For problems please raise an issue on this website (In the menu at the top of this page).
 
-### Installation...
+### Swingbench 3.0
+Swingbench 3.0 is the [latest build](https://github.com/domgiles/swingbench-public/releases/tag/latest). To get it simply download the swingbench zip file listed under "Assets". It's rebuilt whenever the code changes. I'm keeping 2.8 as the production release for the moment, whilst a few more of you have a chance to try 3.0 out. You can get that from the [downloads page](https://www.dominicgiles.com/downloads/) on my website. You'll need Java 17 or later for both of them, and an Oracle Database (19c, 21c or 26ai).
+
+![Swingbench](img/swingbench.png)
+
+Quite a lot has changed. These are the highlights, with a link to the guide for each of them
+* **[A new look](https://www.dominicgiles.com/swingbench/window/)** : All of the settings are in one place on the left, and what's happening is on the right. You can change the number of users and the think times whilst it's running. The [web console](https://www.dominicgiles.com/swingbench/web-console/) has the same layout
+* **[New wizards](https://www.dominicgiles.com/swingbench/install-wizards/)** : They check that you've got the privileges and the space before they create anything, and you can watch the schema being built
+* **[Comparing runs](https://www.dominicgiles.com/swingbench/history/)** : Open any previous run or compare up to six of them side by side
+* **[Repeatable workloads](https://www.dominicgiles.com/swingbench/repeatable-workloads/)** : Give it a seed and every user runs the same transactions with the same values each time
+* **[Paced runs](https://www.dominicgiles.com/swingbench/paced-runs/)** : Ask for 500 transactions a second and that's what it'll try and give you
+* **[A new coordinator](https://www.dominicgiles.com/swingbench/coordinator/)** : Run a load from several machines, and let it start them all for you over ssh
+* **[The statement builder](https://www.dominicgiles.com/swingbench/statement-builder/)** : A much simpler way of building a workload from your own SQL
+* **[TPC-C in the database](https://www.dominicgiles.com/swingbench/tpc-c/)** : A PL/SQL version of the TPC-C like benchmark, along with a number of fixes to the original
+* **[AI assistants](https://www.dominicgiles.com/swingbench/ai-assistants/)** : Ask Claude, or something similar, to build a schema, run a benchmark and tell you what it found
+
+**NOTE:** Some of the fixes in 3.0 affect the results, so be careful when comparing it with anything that went before it. My advice is to create the schemas again with the new wizards and run your tests again to get a new baseline. There's more on the reasons why [here](https://www.dominicgiles.com/swingbench/2026/12/29/Swingbench-3-0.html#before-you-compare-it-with-your-old-numbers).
+
+### Installation
 
 To install Swingbench all you need to do is **ensure you have Java 17 (or later) jdk or runtime in your executable path**, and then unzip the swingbench zip file. Then change into the bin/winbin directory and run the files from there.
 ```shell script
-unzip swingbench
+java -version
+unzip swingbench*.zip
+cd swingbench/bin
 ```
-On Microsoft Windows use WinZip to perform this operation.
+On Microsoft Windows you can unzip it from Explorer and use the winbin directory instead.
+
+If you're moving from an earlier version unzip the new one into a different directory, rather than over the top of the old one. 
 
 ### Setting Up
-Before you can run a test/benchmark you need to create a schema and install a set of sample data. This is done via the wizards that are installed in the bin directory. They can be run in command line or graphical modes. There are seven wizards to choose from.
+Before you can run a test/benchmark you need to create a schema and install a set of sample data. This is done via the wizards that are installed in the bin directory. They can be run in command line or graphical modes. These are the ones to choose from.
 * oewizard : Installs a simple order entry schema that is used to create a heavy write workload
+* oewizardcc : Installs a version of the order entry schema that is partitioned by country code. Ideally suited for a sharded database. There isn't a Windows script for this one at the moment
 * shwizard : Installs a simple star schema that is used to create a analytics workload
 * jsonwizard : Installs a simple JSON set of collections that are used to create a JSON CRUD workload
 * jsonsocialwizard : Installs a slightly more sophisticated JSON schema that is used to create a JSON CRUD workload. This benchmark includes support for JSON Duality Views.
@@ -41,11 +64,11 @@ Or on Windows from the winbin directory
 ```cmd
 oewizard.bat
 ```
-![OEWizard](https://github.com/domgiles/swingbench-public/blob/master/img/wizard.png)
+![Loading the data with oewizard](img/wizard.png)
 
-The wizard will walk you through the various options you can specify for the configuration of the database schema. Enabling you to define it's size and what features of the Oracle Database you want to use or even how many threads you want to use in the data generation. On completition it will create the user, tables, logic and generate the data directly into the database. After it completes generating the data it will then index and analyse the tables. It's final step will be to validate the schema to insure everything has been created correctly. If it hasn't it might be possible to use the ```sbutil``` command line tool to rebuild certain aspects, such as the indexes or stored procedures.
+The wizard will walk you through the various options you can specify for the configuration of the database schema. Enabling you to define its size and what features of the Oracle Database you want to use or even how many threads you want to use in the data generation. Before it creates anything it checks that you have the privileges and the space that you need. It will then create the user, tables, logic and generate the data directly into the database, and you can watch it as it goes. After it completes generating the data it will then index and analyse the tables. Its final step will be to validate the schema to ensure everything has been created correctly. If it hasn't it might be possible to use the ```sbutil``` command line tool to rebuild certain aspects, such as the indexes or stored procedures.
 
-You can also run the wizards from the command in a non interactive mode where you specify all off the options. For example
+You can also run the wizards from the command line in a non interactive mode where you specify all of the options. For example
 ```shell script
 ./oewizard -cl -create -cs //localhost/PDB1 -u soe -p soepassword -scale 50 -tc 32 -dba "sys as sysdba" -dbap welcome1 -ts +DATA
 ```
@@ -56,53 +79,54 @@ For a complete list of all of the many possible command line parameters for the 
 ./oewizard -h
 ```
 ### Running a workload
-After building a schema you should be in a position to run a workload against it. This done by running the workload generator with one three front ends.
-
-![Swingbench](https://github.com/domgiles/swingbench-public/blob/master/img/swingbench.png)
+After building a schema you should be in a position to run a workload against it. This is done by running the workload generator with one of four front ends.
 
 * **swingbench** : Is a graphically rich frontend that enables you to modify all of the parameters as well as run and monitor the workloads.
 * **minibench** : Is a simpler frontend that enables you to run workloads and monitor but parameters must be set in the command line or by editing the config file.
 * **charbench** : Is a command line only tool where all of the parameters are set on the command line and metrics like latency and throughput are written to standard out or a file.
-* **sbweb** : Is a html frontend that enables you to modify all of the parameters as well as run and monitor the workloads. It runs off it's own webserver (Jetty)
+* **sbweb** : Is a html frontend that enables you to modify all of the parameters as well as run and monitor the workloads. It runs off its own webserver (Jetty). At the moment there's only a script to start it on Linux and Mac
+
+To start one of them simply run a command like the following
 ```shell script
 ./swingbench -c ../configs/SOE_Server_Side_V2.xml
 ``` 
 
-This will launch swingbench in graphical mode using the config file for the Order Entry workload. Unless additional command line pararmeters are specified swingbench will use the parameters held in the configuration file. If you don't specify a configuration file from the command line swingbench will ask you for one. Note for minibench and charbench you must supply a configuration file or you'll receive an error. Swingbench allows you to specify more complex command line options. For instance the command line below will launch swingbench over riding the connectstring, username, password, user connections, think time and the location and size of the window.
+This will launch swingbench in graphical mode using the config file for the Order Entry workload. Unless additional command line pararmeters are specified swingbench will use the parameters held in the configuration file. If you don't specify a configuration file from the command line swingbench will ask you for one. Note for minibench and charbench you must supply a configuration file or you'll receive an error. Swingbench allows you to specify more complex command line options. For instance the command line below will launch swingbench overriding the connectstring, username, password, user connections, think time and the location and size of the window.
 ```shell script
 ./swingbench -c ../configs/SOE_Server_Side_V2.xml -u soe -p soe -cs //localhost/orderentry -min 0 -max 10 -intermin 200 -intermax 500 -dim 1024,768 -pos 100,100 
 ```
-Similarly if you are using charbench you use the command line parameters to configure a run. The command line below will run charbench and out useful metrics similar to the way vmstat runs
+Similarly if you are using charbench you use the command line parameters to configure a run. The command line below will run charbench and output useful metrics similar to the way vmstat runs
 ```shell script
-./charbench -c ../configs/SOE_Server_Side_V2.xml -u soe -p soe -uc 4 -cs //localhost/orderentry -min 0 -max 10 -intermin 200 -intermax 500 -v users,tpm,tps,errs,vresp
-Author  :	 Dominic Giles
-Version :	 2.6.0.1137
+./charbench -c ../configs/SOE_Server_Side_V2.xml -u soe -p soe -uc 16 -cs //localhost/orderentry -intermin 20 -intermax 60 -rt 0:0.40 -v users,tpm,tps,errs,vresp
+Swingbench
+Author  :  	 Dominic Giles
+Version :  	 3.0.0.2477
 
-Results will be written to results.xml.
-Hit Return to Terminate Run...
+Results will be written to results.xml
+Expected Benchmark Runtime is set to 40 seconds.
 
-Time     Users       TPM      TPS     Errors   NCR   UCD   BP    OP    PO    BO    SQ    WQ    WA    
-10:58:35 [0/4]       0        0       0        0     0     0     0     0     0     0     0     0     
-10:58:37 [4/4]       0        0       0        0     0     248   414   0     0     0     0     0     
-10:58:38 [4/4]       8        8       0        0     0     32    213   0     19    209   0     0     
-10:58:39 [4/4]       17       9       0        0     19    39    33    0     10    198   0     0     
-10:58:40 [4/4]       26       9       0        0     7     12    150   0     10    198   0     0     
-10:58:41 [4/4]       37       11      0        93    7     10    109   0     10    198   0     0     
-10:58:42 [4/4]       46       9       0        22    7     30    89    0     28    198   0     0
+Time      Users       TPM      TPS     Errors   NCR    UCD    BP     OP     PO     BO     SQ     WQ     WA
+13:36:32  [0/16]      0        0       0        0      0      0      0      0      0      0      0      0
+13:36:33  [16/16]     245      245     0        6      3      3      8      5      4      0      0      0
+13:36:34  [16/16]     590      345     0        4      2      2      6      4      3      0      0      0
+13:36:35  [16/16]     938      348     0        4      2      2      6      3      3      0      0      0
+13:36:36  [16/16]     1283     345     0        4      2      2      6      4      3      0      0      0
+13:36:37  [16/16]     1631     348     0        4      2      2      6      4      3      0      0      0
+...
 ```
 charbench has similar parameters to swingbench but with a few additions. Like swingbench to get a comprehensive list use the following command.
 ```shell script
 ./charbench -h
 ```
-By default swingbench outputs the results of a run in XML to the "Output" tab in the UI whilst charbench by default will output the results to a file called results.xml. You can change the location of the results file in charbench with the ```-r``` c0mmand line parameter.
+When a run finishes swingbench shows you the results in the "Results" tab, and you can save them as XML from there. By default charbench will output the results to a file called results.xml. You can change the location of the results file in charbench with the ```-r``` command line parameter.
 
-**NOTE:** In the latest build of charbench now uses colour output to make it easier to highlight errors and parse the output. IT can be disabled with the ```-nc``` command line option. 
+**NOTE:** charbench uses colour output to make it easier to highlight errors and parse the output. It can be disabled with the ```-nc``` command line option. 
 
 You can launch the web front end by using the command
 ```shell
 ./sbweb
 ```
-By default it will run off port ```8080``` but you have the option to change it at launch by simply specifying the port number. See the help defintion below.
+By default it will run off port ```8080``` but you have the option to change it at launch by simply specifying the port number. See the help definition below.
 ```shell
 ./sbweb --help
 Usage: WebServer [port] [--config <file>] [--debug]
@@ -112,44 +136,53 @@ Usage: WebServer [port] [--config <file>] [--debug]
 ```
 Open a browser and visit ```http://localhost:8080``` to access the web front end. You should see the following
 
-![Web Front End Screenshot](https://github.com/domgiles/swingbench-public/blob/master/img/webfrontend.png)
+![Web Front End Screenshot](img/webfrontend.png)
 
-Before running a workload, you must first select a config file from the "Workload" drop down. This will load a memory resident version of the file. This can be modified in the UI or by clicking on the "Edit Config" button. It's worth noting that any changes made to this file will not be saved to disk.
+Before running a workload press "Open" and pick one of the config files. You can then change any of the settings in the same way as you would in swingbench. If you want to keep your changes press "Save".
 
-On pressing the "Start Benchmark" button, the user's threads will start running against the target database. When the user presses the stop button or the timers expire, the user session threads will stop running transactions. A short time after this, a window will appear showing the results which have also been stored in the database. You can preview previous runs by clicking on the "Past benchmark runs". This is retrieve a list of previous runs. By clicking on anyone of these runs, you will bring up a report showing some of the runs' key metrics.
+Then press "Start run". You can change the users and think times as it runs, and when it's finished you'll see the results. These have also been stored in the database. The "History" tab lists all of the previous runs and clicking on any one of them will show you its results.
+
+**NOTE:** There isn't a login on the web front end. So only run it on a network you trust or go through an ssh tunnel.
+
+### Comparing Runs
+The "History" tab in both swingbench and the web front end lists every run stored in the schema you're connected to. It doesn't matter which of the front ends they came from. Tick between two and six runs and press "Compare".
+
+![Comparing three Order Entry runs](img/compare.png)
+
+The oldest run is used as the baseline and everything else is measured against it. There's more on this in [Past runs and comparisons](https://www.dominicgiles.com/swingbench/history/).
 
 ### Formatting the Results File
-Whilst XML is simple to parse by a computer it is not necessarily ideal for humans. In the bin/winbin directory you'll find three utilities that will convert XML files or the JSON held in the database into text, pdfs or csv files. These utilities are called ```results2pdf```, ```results2txt``` and ```compareresults2pdf```.
-* **results2pdf** - Takes a single results file and converts it into a pdf version. With the results being presented in tables and graphs. At some stage this will be deprecated. 
-* **results2txt** - Takes a single or multiple results file or ids from results stored in the database and converts them into a series of text tables. If multiple results are given (file or database) they are compared with one another
+Whilst XML is simple to parse by a computer it is not necessarily ideal for humans. In the bin/winbin directory you'll find three utilities that will convert XML files or the JSON held in the database into text, pdfs or csv files. These utilities are called ```results2pdf```, ```results2text``` and ```compareresults2pdf```.
+* **results2pdf** - Takes a single results file and converts it into a pdf version. With the results being presented in tables and graphs. It works with a single XML file rather than the runs in the database.
+* **results2text** - Takes a single or multiple results file or ids from results stored in the database and converts them into a series of text tables. If multiple results are given (file or database) they are compared with one another
 * **compareresults2pdf** - Takes a single or multiple results file or ids from results stored in the database and converts them into series of tables and graphs. If multiple results are given (file or database) they are compared with one another
 To list previous workloads held in the database use a command similar to  
 ```shell script
 ./compareresults2pdf -u soe -p soe -cs //localhost/soe --list
 
 == Available Runs ==
-+----+---------------------+--------------------------------------+
-| ID | Recording Time      | Recording Name                       |
-+----+---------------------+--------------------------------------+
-| 41 | 2025-11-07 09:28:00 | "Order Entry (PLSQL) V2" - Charbench |
-| 22 | 2025-11-06 15:50:54 | "Order Entry (PLSQL) V2" - Charbench |
-| 21 | 2025-11-06 15:50:20 | "Order Entry (PLSQL) V2" - Charbench |
-| 1  | 2025-11-06 15:45:35 | "Order Entry (PLSQL) V2" - Web UI    |
-+----+---------------------+--------------------------------------+
++----+---------------------+-------------------------------------------------------------------------+
+| ID | Recording Time      | Recording Name                                                          |
++----+---------------------+-------------------------------------------------------------------------+
+| 22 | 2026-12-29 12:52:28 | Order Entry benchmark using clientside jdbc - Swingbench GUI            |
+| 21 | 2026-12-29 12:50:17 | Order Entry benchmark using clientside jdbc - Swingbench GUI            |
+| 3  | 2026-12-28 13:13:23 | Order Entry benchmark using serverside plsql Version 2 - Charbench      |
+| 2  | 2026-12-28 12:01:02 | Order Entry benchmark using serverside plsql Version 2 - Swingbench GUI |
++----+---------------------+-------------------------------------------------------------------------+
 ```
 To compare previous runs run a command similar to  
 ```shell script
-./compareresults2pdf -u soe -p soe -cs //localhost/soe --ids 21,22,41
-PDF written to: /Users/dgiles/java/swingbench/swingbench/bin/results_comparison.pdf
+./compareresults2pdf -u soe -p soe -cs //localhost/soe --ids 2,3
+PDF written to: /home/oracle/swingbench/bin/results_comparison.pdf
 ```
 Or if you want to generate a pdf report of comparison of results files run a command like 
 ```shell script
 ./compareresults2pdf -f results27102024.xml,results27102025.xml,results27102026.xml
-PDF written to: /Users/dgiles/java/swingbench/swingbench/bin/results_comparison.pdf
+PDF written to: /home/oracle/swingbench/bin/results_comparison.pdf
 ```
 To generate text output you can run a similar command to
 ```shell
-./results2txt -f results27102024.xml,results27102025.xml,results27102026.xml
+./results2text -f results27102024.xml,results27102025.xml,results27102026.xml
 
 == Overview ==
 +----------------+--------------------------+--------------------------+--------------------------+
@@ -171,9 +204,7 @@ To generate text output you can run a similar command to
 | SelectStatements   | 157702              | 158989              | 133047              |
 ```
 
-**NOTE** : At this time you'll need to use a JDK 17 to run this utilites. It should run on Linux, Windows and MacOS
-
-I've also included a python script in the utils directory. The choice of python was simply to simplify the modification of the script by a user to control what is is rendered. The script that is shipped will pull out the the key metrics as well as the displaying the average,10th,50th and 90th percentile... If multiple result files are supplied the script will display them next to one another. If you use the ```-c``` or ```--csv``` option it will output in comma seperated format making it easier to load into excel or Google Sheets. 
+I've also included a python script in the utils directory. The choice of python was simply to simplify the modification of the script by a user to control what is rendered. The script that is shipped will pull out the key metrics as well as the displaying the average,10th,50th and 90th percentile... If multiple result files are supplied the script will display them next to one another. If you use the ```-c``` or ```--csv``` option it will output in comma separated format making it easier to load into excel or Google Sheets. It needs the ```prettytable``` module, which you can install with pip.
 ```shell script
 python parse_results.py -r ../bin/results.xml ../bin/results00001.xml 
 +-------------------------------------------+--------------------------+--------------------------+
@@ -217,7 +248,7 @@ python parse_results.py -r ../bin/results.xml ../bin/results00001.xml
 ```
 ### Analyzing the results with SQL
 
-**NOTE :** From November 2025 you can also use the web front end to preview previous runs (see above).
+**NOTE :** You can also open and compare previous runs from the "History" tab (see above).
 
 Starting with the April 2025 release every execution of swingbench/charbench/minibench stores the results in the Oracle Database as a JSON document in a table called ```BENCHMARK_RESULTS```. These results can be trivially queried using SQL and via Oracle's support for dot notation. You will need an Oracle Database 19c or higher version for this functionality to work.
 For example after running the SOE benchmark you can query the ```BENCHMARK_RESULTS``` table with a piece of SQL similar to the following
@@ -288,11 +319,11 @@ The use of JSON documents stored in the database adds a huge amount of flexibili
 
 ### Fixing problems with sbutil
 
-**NOTE :** Currently sbutil only addresses duplication of data for SOE and SH schemas.
+**NOTE :** sbutil can validate all of the schemas, but it can only duplicate the data in the SOE and SH ones.
 
-It is possible that you may run into problems during the creation of the schema for any number of reasons i.e. run out of space, not enough temp space to create indexes etc. Since the creation of a schema using the waizards can take along time I've create a utility ```sbutil``` to solve many of the common issues as well as provide a tool to change the shape of the created schema by increasing it's size, enabling compression or even partitioning the data. SBUtil is located in the bin directory. The following command validates a newly created schema
+It is possible that you may run into problems during the creation of the schema for any number of reasons i.e. run out of space, not enough temp space to create indexes etc. Since the creation of a schema using the wizards can take a long time I've created a utility ```sbutil``` to solve many of the common issues as well as provide a tool to change the shape of the created schema by increasing its size, enabling compression or even partitioning the data. SBUtil is located in the bin directory. The following command validates a newly created schema
 ```shell script
-./sbutil -soe -cs //localhost/soe -soe -u soe -p soe -val
+./sbutil -soe -cs //localhost/soe -u soe -p soe -val
 There appears to be an issue with the current Order Entry Schema. Please see below.
 --------------------------------------------------
 |Object Type    |     Valid|   Invalid|   Missing|
@@ -308,10 +339,10 @@ Invalid Code : ORDERENTRY,
 ```
 This shows that there is a problem with the ```ORDERENTRY``` package. Instead of running a whole build again we could simply ask ```sbutil``` to reload the package.
 ```shell script
-$> ./sbutil -soe -cs //localhost/soe -soe -u soe -p soe -code
+$> ./sbutil -soe -cs //localhost/soe -u soe -p soe -code
 Reloading PL/SQL Packages
 Reloaded PL/SQL Package. Completed in : 0:00:00.273
-$> ./sbutil -soe -cs //localhost/soe -soe -u soe -p soe -val
+$> ./sbutil -soe -cs //localhost/soe -u soe -p soe -val
 The Order Entry Schema appears to be valid.
 --------------------------------------------------
 |Object Type    |     Valid|   Invalid|   Missing|
@@ -325,26 +356,18 @@ The Order Entry Schema appears to be valid.
 ```
 You can also use the sbutil script to show the contents of a schema i.e.
 ```shell script
-./sbutil -soe -cs //localhost/soe -soe -u soe -p soe -tables
+./sbutil -soe -cs //localhost/soe -u soe -p soe -tables
 Order Entry Schemas Tables
-----------------------------------------------------------------------------------------------------------------------
-|Table Name                  |                Rows|              Blocks|           Size|   Compressed?|  Partitioned?|
-----------------------------------------------------------------------------------------------------------------------
-|INVENTORIES                 |             899,129|              22,343|        176.0MB|      Disabled|            No|
-|JUST_A_TABLE                |           1,000,000|              18,901|        149.0MB|      Disabled|            No|
-|ORDER_ITEMS                 |             806,135|               6,424|         70.0MB|      Disabled|            No|
-|ORDERS                      |             173,095|               2,392|         32.0MB|      Disabled|            No|
-|CUSTOMERS                   |             106,470|               1,762|         21.0MB|      Disabled|            No|
-|ADDRESSES                   |             150,000|               1,762|         19.0MB|      Disabled|            No|
-|LOGON                       |             278,392|               1,006|         12.0MB|      Disabled|            No|
-|CARD_DETAILS                |             150,000|               1,006|         11.0MB|      Disabled|            No|
-|PRODUCT_DESCRIPTIONS        |               1,000|                 124|         1024KB|      Disabled|            No|
-|PRODUCT_INFORMATION         |               1,000|                 124|         1024KB|      Disabled|            No|
-|ORDERENTRY_METADATA         |                   4|                 124|         1024KB|      Disabled|            No|
-|WAREHOUSES                  |               1,000|                 124|         1024KB|      Disabled|            No|
-|JUST_A_SMALL_TABLE          |              20,000|                 124|         1024KB|      Disabled|            No|
-----------------------------------------------------------------------------------------------------------------------
-                                                            Total Space         495.0MB
-
++----------------------+-----------+--------+---------+-------------+--------------+
+| Table Name           | Rows      | Blocks | Size    | Compressed? | Partitioned? |
++----------------------+-----------+--------+---------+-------------+--------------+
+| ORDER_ITEMS          | 3,571,439 | 33,181 | 266.0MB | Disabled    | No           |
+| INVENTORIES          | 900,508   | 22,343 | 176.0MB | Disabled    | No           |
+| ORDERS               | 773,799   | 13,291 | 105.0MB | Disabled    | No           |
+| CUSTOMERS            | 522,909   | 10,103 | 80.0MB  | Disabled    | No           |
+| ADDRESSES            | 750,000   | 8,446  | 70.0MB  | Disabled    | No           |
+| CARD_DETAILS         | 750,000   | 5,920  | 48.0MB  | Disabled    | No           |
+| LOGON                | 1,191,492 | 4,030  | 34.0MB  | Disabled    | No           |
+...
 ```
 For a full break down of the possible commands use the ```-h``` command line option.
