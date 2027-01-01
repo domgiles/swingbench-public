@@ -26,9 +26,10 @@ public final class StressTestInsert extends StressTest {
 
         long executeStart = System.nanoTime();
         try {
+            long id = nextId(connection);
             insPs = connection.prepareStatement("insert into stressTestTable(id, aint, afloat, asmallvarchar, abigvarchar, adate) values (?,?,?,?,?,?)");
 
-            insPs.setInt(1, getSequence());
+            insPs.setLong(1, id);
             insPs.setInt(2, RandomUtilities.randomInteger(1, 9999999));
             insPs.setDouble(3, RandomUtilities.randomDouble(1, 1000));
             insPs.setString(4, RandomUtilities.randomAlpha(1, 10));
@@ -43,7 +44,7 @@ public final class StressTestInsert extends StressTest {
             System.out.println(ex);
         } finally {
             try {
-                insPs.close();
+                if (insPs != null) insPs.close();
             } catch (SQLException e) {
             }
             processTransactionEvent(new JdbcTaskEvent(this, getId(), (System.nanoTime() -

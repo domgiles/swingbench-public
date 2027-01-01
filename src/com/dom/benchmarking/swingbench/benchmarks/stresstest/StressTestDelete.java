@@ -3,7 +3,6 @@ package com.dom.benchmarking.swingbench.benchmarks.stresstest;
 
 import com.dom.benchmarking.swingbench.event.JdbcTaskEvent;
 import com.dom.benchmarking.swingbench.kernel.SwingBenchException;
-import com.dom.util.RandomUtilities;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -25,9 +24,9 @@ public final class StressTestDelete extends StressTest {
 
         long executeStart = System.nanoTime();
         try {
-            int selectId = RandomUtilities.randomInteger(1, getCurrentSequence());
+            long selectId = randomId();
             insPs = connection.prepareStatement("delete from stressTestTable where id = ?");
-            insPs.setInt(1, selectId);
+            insPs.setLong(1, selectId);
             insPs.execute();
             connection.commit();
             addDeleteStatements(1);

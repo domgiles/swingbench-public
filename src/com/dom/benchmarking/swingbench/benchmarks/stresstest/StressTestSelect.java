@@ -3,7 +3,6 @@ package com.dom.benchmarking.swingbench.benchmarks.stresstest;
 
 import com.dom.benchmarking.swingbench.event.JdbcTaskEvent;
 import com.dom.benchmarking.swingbench.kernel.SwingBenchException;
-import com.dom.util.RandomUtilities;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -27,9 +26,9 @@ public final class StressTestSelect extends StressTest {
 
         long executeStart = System.nanoTime();
         try {
-            int selectId = RandomUtilities.randomInteger(1, getCurrentSequence());
+            long selectId = randomId();
             selPs = connection.prepareStatement("select * from stressTestTable where id = ?");
-            selPs.setInt(1, selectId);
+            selPs.setLong(1, selectId);
             rs = selPs.executeQuery();
             addSelectStatements(1);
         } catch (SQLException ex) {
